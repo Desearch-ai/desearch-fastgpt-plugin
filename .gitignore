@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+.fastgpt-plugin-debug/
+*.log
+.env*
+host-smoke.json
+*.tgz
