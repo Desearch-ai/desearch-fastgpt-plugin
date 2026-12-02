@@ -48,7 +48,7 @@ const handler = createToolHandler({
 });
 export default defineTool({
   manifest: {
-    pluginId: 'desearch-web-search', version: '0.1.0',
+    pluginId: 'desearchFastgptIntegration', version: '0.1.0',
     name: { en: 'Desearch Web Search', 'zh-CN': 'Desearch 网络搜索' },
     description: { en: 'Search the web with Desearch and return titles, HTTPS sources, and snippets.', 'zh-CN': '使用 Desearch 搜索网络，返回标题、HTTPS 来源链接和摘要。' },
     versionDescription: { en: 'Initial FastGPT adapter using the shared Desearch MCP server.', 'zh-CN': '通过共享 Desearch MCP 服务实现的首个 FastGPT 适配器。' }

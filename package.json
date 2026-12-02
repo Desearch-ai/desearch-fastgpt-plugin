@@ -7,7 +7,7 @@
   "scripts": {
     "build": "fastgpt-plugin build --entry . --output ./dist --minify",
     "check": "fastgpt-plugin check --entry . --output ./dist",
-    "pack": "fastgpt-plugin pack --entry . --dist ./dist --output ./out",
+    "pack": "fastgpt-plugin pack --entry . --dist ./dist/.pack --output . --name desearchFastgptIntegration",
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
@@ -27,6 +27,6 @@
     "vitest": "4.0.18"
   },
   "engines": {
-    "node": ">=22.23.2"
+    "node": ">=22.23.1"
   }
 }
