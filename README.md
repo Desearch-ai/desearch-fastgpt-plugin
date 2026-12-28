@@ -25,12 +25,13 @@ The adapter uses the same published SDK (`1.2.0-beta.2`) and CLI (`0.2.2-alpha.6
 
 | Field | Meaning |
 | --- | --- |
-| `query` | Required trimmed text, 1–2,000 characters. |
-| `start` | Optional pagination offset, defaults to 0; multiples of 10 through 100. |
+| `query` | Required trimmed text, 1 to 2,000 characters. |
 | `apiKey` | Required secret credential, never an ordinary tool input. |
 | `results` | At most ten sources. An empty array means no matches. |
 
-The tool is read-only. It contacts only `https://mcp.desearch.ai/mcp`, authenticates with `x-api-key`, and calls the upstream `web-search` tool. It creates an MCP session for each invocation and closes it afterward. It rejects redirects, malformed responses, and sources without a title and credential-free HTTPS URL. The request deadline is 45 seconds; upstream and transport errors are replaced with a fixed message to avoid exposing credentials or provider response bodies. Queries and credentials are sent to the shared Desearch MCP service; search results remain untrusted external content.
+The plugin sends only `query` to `search-api` and returns the first set of results. It joins each source's highlights into a snippet. Paging is unavailable. Remove `start` from existing workflows, even when it is zero. The plugin rejects requests with `start` before contacting Desearch.
+
+The tool is read-only. It contacts only `https://mcp.desearch.ai/mcp` and authenticates with `x-api-key`. It creates an MCP session for each invocation and closes it afterward. It rejects redirects, malformed responses, and sources without a title and credential-free HTTPS URL. The request deadline is 45 seconds; upstream and transport errors are replaced with a fixed message to avoid exposing credentials or provider response bodies. Queries and credentials are sent to the shared Desearch MCP service; search results remain untrusted external content.
 
 MCP `title` and `readOnlyHint` annotations are recorded in `mcp.ts`; FastGPT's tool manifest has localized names but no corresponding MCP annotation field. The upstream MCP server owns its native tool annotations and search behavior.
 

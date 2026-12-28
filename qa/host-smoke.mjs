@@ -66,12 +66,13 @@ for (const [name, input, secrets] of [
   ['missing-key', { query: 'FastGPT docs' }, {}],
   ['invalid-key', { query: 'FastGPT docs' }, { apiKey: invalidKey }],
   ['blank-query', { query: ' ' }, { apiKey: key }],
-  ['invalid-offset', { query: 'FastGPT docs', start: -1 }, { apiKey: key }]
+  ['invalid-offset', { query: 'FastGPT docs', start: -1 }, { apiKey: key }],
+  ['later-results', { query: 'FastGPT docs', start: 10 }, { apiKey: key }]
 ]) {
   const result = await run(input, secrets);
   assert(!result.text.includes('"type":"response"'), `${name} unexpectedly succeeded`);
   assert(/error|invalid|failed/i.test(result.text), `${name} was not rejected`);
-  if (name === 'blank-query' || name === 'invalid-offset') assert(result.text.includes('Invalid search input'), 'Input was not rejected locally');
+  if (['blank-query', 'invalid-offset', 'later-results'].includes(name)) assert(result.text.includes('Invalid search input'), 'Input was not rejected locally');
   negatives.push({ name, status: result.status, response: result.text });
 }
 const report = { environment: 'Official FastGPT Plugin HTTP service and local-pool child-process runtime; no CLI mock', packageSha256: digest, installed, secretSchema: detail.data.secretSchema, searches, negatives };

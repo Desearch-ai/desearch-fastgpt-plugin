@@ -10,12 +10,6 @@ export const inputSchema = defineInputSchema({
     title: { en: 'Search query', 'zh-CN': '搜索词' },
     description: { en: 'Text to search on the web.', 'zh-CN': '要在网络上搜索的文本。' },
     isToolParam: true
-  },
-  start: {
-    type: z.number().int().min(0).max(100).multipleOf(10).default(0),
-    title: { en: 'Result offset', 'zh-CN': '结果偏移量' },
-    description: { en: 'Pagination offset: 0, 10, 20, up to 100.', 'zh-CN': '分页偏移量：0、10、20，最大为 100。' },
-    isToolParam: true
   }
 }).strict();
 export const secretSchema = defineSecretSchema({
@@ -36,11 +30,10 @@ export const outputSchema = defineOutputSchema({
 export async function executeSearch(input: unknown, secrets: unknown) {
   // FastGPT's factory emits schemas but does not parse runtime inputs for us.
   const parsedInput = inputSchema.safeParse(input);
-  if (!parsedInput.success) throw new Error('Invalid search input. Check query and pagination offset.');
+  if (!parsedInput.success) throw new Error('Invalid search input. Provide only a non-empty query. Paging is not supported.');
   const parsedSecrets = secretSchema.safeParse(secrets);
   if (!parsedSecrets.success) throw new Error('A valid Desearch API key is required in secret settings.');
-  const { query, start } = parsedInput.data;
-  return outputSchema.parse(await searchWeb(query, start, parsedSecrets.data.apiKey));
+  return outputSchema.parse(await searchWeb(parsedInput.data.query, parsedSecrets.data.apiKey));
 }
 const handler = createToolHandler({
   inputSchema, outputSchema, secretSchema,
