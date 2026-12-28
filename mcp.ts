@@ -26,25 +26,31 @@ export function parseSearchResult(value: unknown) {
     try { payload = JSON.parse(text?.text ?? ''); }
     catch { throw new Error('Desearch returned an invalid search response.'); }
   }
-  if (!payload || typeof payload !== 'object' || !('data' in payload) || !Array.isArray(payload.data)) {
+  if (!payload || typeof payload !== 'object') {
     throw new Error('Desearch returned an unsupported search response.');
   }
-  const results = payload.data.flatMap((item: unknown) => {
+  const rows = 'results' in payload ? payload.results : 'data' in payload ? payload.data : undefined;
+  if (!Array.isArray(rows)) {
+    throw new Error('Desearch returned an unsupported search response.');
+  }
+  const results = rows.flatMap((item: unknown) => {
     if (!item || typeof item !== 'object') return [];
     const row = item as Record<string, unknown>;
     const parsed = sourceSchema.safeParse({
-      title: row.title, url: row.link,
-      snippet: typeof row.snippet === 'string' ? row.snippet : ''
+      title: row.title, url: row.url ?? row.link,
+      snippet: Array.isArray(row.highlights)
+        ? row.highlights.filter((text) => typeof text === 'string').join(' ')
+        : typeof row.snippet === 'string' ? row.snippet : ''
     });
     return parsed.success ? [parsed.data] : [];
   }).slice(0, 10);
-  if (payload.data.length && !results.length) {
+  if (rows.length && !results.length) {
     throw new Error('Desearch returned no usable HTTPS sources.');
   }
   return { results };
 }
 
-export async function searchWeb(query: string, start: number, apiKey: string) {
+export async function searchWeb(query: string, apiKey: string) {
   const client = new Client({ name: 'desearch-fastgpt-integration', version: '0.1.0' });
   const transport = new StreamableHTTPClientTransport(new URL('https://mcp.desearch.ai/mcp'), {
     requestInit: { headers: { 'x-api-key': apiKey }, redirect: 'error', signal: AbortSignal.timeout(45_000) },
@@ -52,7 +58,7 @@ export async function searchWeb(query: string, start: number, apiKey: string) {
   });
   try {
     await client.connect(transport);
-    const result = await client.callTool({ name: 'web-search', arguments: { query, start } }, undefined, { timeout: 45_000 });
+    const result = await client.callTool({ name: 'search-api', arguments: { query } }, undefined, { timeout: 45_000 });
     return parseSearchResult(result);
   } catch {
     // Upstream errors may contain auth headers or response bodies. Never expose them.
